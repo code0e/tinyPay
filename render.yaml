@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tinypay-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 45
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: TINYPAY_TRUST_PROXY
+        value: "True"
+      - key: TINYPAY_NUM_PROXIES
+        value: "1"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: TINYPAY_ENABLE_API_DOCS
+        value: "False"
+      - key: TINYPAY_THROTTLE_ENABLED
+        value: "True"
+      - key: POSTGRES_SSLMODE
+        value: require
